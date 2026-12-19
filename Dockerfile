@@ -15,4 +15,9 @@ RUN rm -f /usr/share/nginx/html/nginx.conf \
 
 EXPOSE 80
 
+# Used by the deployment platform: a new container only replaces the running
+# one once this check passes
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=5 \
+    CMD wget -q -O /dev/null http://127.0.0.1/api/health || exit 1
+
 CMD ["nginx", "-g", "daemon off;"]
