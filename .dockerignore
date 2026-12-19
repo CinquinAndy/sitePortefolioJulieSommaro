@@ -1,4 +1,16 @@
+# Repository and build files: never copied into the folder nginx serves.
+# nginx.conf stays in the build context (the Dockerfile needs it) and is
+# removed from the served folder by the Dockerfile.
+.git
+.github
 .gitignore
 .gitattributes
-README.md
+.dockerignore
+.htaccess
 .idea
+.env
+.env.*
+README.md
+Dockerfile
+docker-compose.yaml
+docker-compose.yml
