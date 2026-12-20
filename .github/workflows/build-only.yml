@@ -23,4 +23,32 @@ jobs:
         with:
           context: .
           push: false
+          load: true
           tags: julie-sommaro:ci
+      - name: Check the nginx configuration
+        run: docker run --rm julie-sommaro:ci nginx -t
+      - name: Start the container
+        run: docker run -d --name site -p 127.0.0.1:8080:80 julie-sommaro:ci
+      - name: Wait for the container health check
+        run: |
+          for i in $(seq 1 30); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' site)"
+            echo "health: $state"
+            if [ "$state" = "healthy" ]; then exit 0; fi
+            if [ "$state" = "unhealthy" ]; then break; fi
+            sleep 2
+          done
+          docker inspect --format '{{json .State.Health}}' site
+          exit 1
+      - name: Smoke test
+        run: .github/scripts/smoke-test.sh http://127.0.0.1:8080
+      - name: Look for server errors in the logs
+        if: always()
+        run: |
+          docker logs site > site.log 2>&1 || true
+          cat site.log
+          # nginx startup or runtime failures, and any 5xx answer
+          if grep -E '\[(crit|alert|emerg)\]|" 5[0-9]{2} [0-9]+ "' site.log; then
+            echo "::error::server errors found in the container logs"
+            exit 1
+          fi

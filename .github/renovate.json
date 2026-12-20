@@ -3,15 +3,35 @@
   "extends": ["config:recommended"],
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
+  "platformAutomerge": false,
   "vulnerabilityAlerts": {
     "enabled": true,
-    "minimumReleaseAge": null
+    "minimumReleaseAge": null,
+    "addLabels": ["security"]
   },
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
+      "description": "Patch and minor updates of a package in version 1.0 or above merge on their own, once the CI is green",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "automerge": true
+    },
+    {
+      "description": "Packages in 0.x: only a patch merges on its own, a minor waits for a person",
+      "matchUpdateTypes": ["patch"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "automerge": true
+    },
+    {
       "description": "Never merge a major version automatically",
       "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major"]
+    },
+    {
+      "description": "Never merge a package replacement automatically",
+      "matchUpdateTypes": ["replacement"],
       "automerge": false
     }
   ]
