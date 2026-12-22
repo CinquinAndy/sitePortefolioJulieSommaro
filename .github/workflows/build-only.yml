@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   docker:
     runs-on: ubuntu-latest
@@ -42,6 +46,16 @@ jobs:
           exit 1
       - name: Smoke test
         run: .github/scripts/smoke-test.sh http://127.0.0.1:8080
+      - name: Install the browser tests
+        working-directory: .github/e2e
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Browser tests
+        working-directory: .github/e2e
+        run: npm test
+        env:
+          BASE_URL: http://127.0.0.1:8080
       - name: Look for server errors in the logs
         if: always()
         run: |
