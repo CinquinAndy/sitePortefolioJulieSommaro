@@ -1,5 +1,8 @@
 FROM nginx:1.31.11-alpine
 
+# Security fixes Alpine published after this image was built
+RUN apk upgrade --no-cache
+
 # Copy all static files
 COPY . /usr/share/nginx/html
 
