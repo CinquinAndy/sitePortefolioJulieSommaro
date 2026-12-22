@@ -1,7 +1,8 @@
 FROM nginx:1.31.11-alpine
 
-# Security fixes Alpine published after this image was built
-RUN apk upgrade --no-cache
+# Security fixes Alpine published after this image was built. Only the packages
+# that have one: a full upgrade would also bring in versions released hours ago
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client zlib
 
 # Copy all static files
 COPY . /usr/share/nginx/html
