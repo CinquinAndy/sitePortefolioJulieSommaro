@@ -1,0 +1,11 @@
+{
+  "name": "julie-sommaro-e2e",
+  "description": "Browser tests of the built image, only used by the CI",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
